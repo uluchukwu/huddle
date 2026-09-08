@@ -4,6 +4,7 @@ import cors from 'cors';
 import { connectDB } from './config/db';
 import { protect, AuthRequest } from './middleware/auth.middleware';
 import authRoutes from './routes/auth.routes';
+import channelRoutes from './routes/channel.routes';
 
 dotenv.config();
 connectDB();
@@ -13,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/channels', channelRoutes);
 
 app.get('/api/auth/me', protect, (req: AuthRequest, res) => {
   res.json({ userId: req.userId });
