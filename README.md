@@ -49,3 +49,24 @@ Base path is /api. All routes except register and login require:
 The frontend deploys automatically from `main` with
 `VITE_API_BASE_URL=https://huddle-k0mq.onrender.com/api`.
 Render rewrites client-side routes to `/index.html` for SPA navigation.
+
+### Backend deployment
+
+The existing Render Web Service deploys the `backend` directory from `main`:
+
+    Build command: npm ci && npm run build
+    Start command: npm start
+
+Configure these required variables in Render, never in Git or Trello:
+
+- `MONGO_URI`: the existing sprint database connection string
+- `JWT_SECRET`: a strong signing secret
+- `JWT_EXPIRES_IN`: the token lifetime, for example `72h`
+- `ALLOWED_ORIGINS`: comma-separated browser origins
+
+The production origin allowlist is:
+
+    http://localhost:5173,https://huddle-group1-frontend.onrender.com
+
+Keep the current `MONGO_URI` for Sprint 1. Database ownership must be resolved
+separately before any migration to another Atlas cluster.
