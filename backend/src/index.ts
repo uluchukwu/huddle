@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import { connectDB } from './config/db';
 import { protect, AuthRequest } from './middleware/auth.middleware';
 import authRoutes from './routes/auth.routes';
@@ -22,6 +23,15 @@ app.get('/api/auth/me', protect, (req: AuthRequest, res) => {
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.get('/api/health', (req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'ok' : 'degraded',
+    database: dbConnected ? 'ok' : 'disconnected',
+    uptime: process.uptime()
+  });
 });
 
 const PORT = process.env.PORT || 5000;
