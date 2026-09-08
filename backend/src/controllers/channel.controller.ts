@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { Types } from 'mongoose';
 import { AuthRequest } from '../middleware/auth.middleware';
 import Channel from '../models/Channel';
+import Message from '../models/Message';
 
 export const createChannel = async (req: AuthRequest, res: Response) => {
   try {
@@ -61,6 +62,68 @@ export const joinChannel = async (req: AuthRequest, res: Response) => {
     }
 
     res.status(200).json({ channelId: channel._id, joined: true });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error });
+  }
+};
+
+export const postMessage = async (req: AuthRequest, res: Response) => {
+  try {
+    const channelId = req.params.channelId as string;
+    const { text } = req.body;
+    const userId = req.userId as string;
+
+    const channel = await Channel.findById(channelId);
+    if (!channel) {
+      return res.status(404).json({ message: 'Channel not found' });
+    }
+
+    const isMember = channel.members.some((memberId) => memberId.toString() === userId);
+    if (!isMember) {
+      return res.status(403).json({ message: 'Join the channel before posting' });
+    }
+
+    const message = await Message.create({
+      channelId,
+      senderId: userId,
+      text,
+    });
+
+    res.status(201).json({
+      id: message._id,
+      channelId: message.channelId,
+      senderId: message.senderId,
+      text: message.text,
+      createdAt: message.createdAt,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error });
+  }
+};
+
+export const getMessages = async (req: AuthRequest, res: Response) => {
+  try {
+    const channelId = req.params.channelId as string;
+    const sinceParam = req.query.since as string | undefined;
+
+    let sinceDate = new Date(0);
+    if (sinceParam) {
+      sinceDate = /^\d+$/.test(sinceParam) ? new Date(Number(sinceParam)) : new Date(sinceParam);
+    }
+
+    const messages = await Message.find({
+      channelId,
+      createdAt: { $gt: sinceDate },
+    }).sort({ createdAt: 1 });
+
+    res.status(200).json(
+      messages.map((message) => ({
+        id: message._id,
+        senderId: message.senderId,
+        text: message.text,
+        createdAt: message.createdAt,
+      }))
+    );
   } catch (error) {
     res.status(500).json({ message: 'Server error', error });
   }
