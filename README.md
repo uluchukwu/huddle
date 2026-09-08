@@ -48,3 +48,4 @@ Base path is /api. All routes except register and login require:
 
 The frontend deploys automatically from `main` with
 `VITE_API_BASE_URL=https://huddle-k0mq.onrender.com/api`.
+Render rewrites client-side routes to `/index.html` for SPA navigation.
