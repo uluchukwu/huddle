@@ -43,7 +43,8 @@ Base path is /api. All routes except register and login require:
 
 ## Environments
 
-Deployed URLs will be posted here once live.
+- Backend: https://huddle-k0mq.onrender.com
+- Frontend: https://huddle-group1-frontend.onrender.com
 
-- Backend: TBC
-- Frontend: TBC
+The frontend deploys automatically from `main` with
+`VITE_API_BASE_URL=https://huddle-k0mq.onrender.com/api`.
