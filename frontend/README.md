@@ -1,5 +1,12 @@
 # React + Vite
 
+## Deployment
+
+- Production: https://huddle-group1-frontend.onrender.com
+- Backend API: https://huddle-k0mq.onrender.com/api
+- Render deploys this directory automatically from `main`.
+- Client-side routes rewrite to `/index.html`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
