@@ -2,16 +2,22 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import { connectDB } from './config/db';
+import { protect, AuthRequest } from './middleware/auth.middleware';
 import authRoutes from './routes/auth.routes';
 
 dotenv.config();
 connectDB();
 
 const app = express();
-app.use('/auth', authRoutes);
 app.use(cors());
 app.use(express.json());
+
 app.use('/api/auth', authRoutes);
+
+app.get('/api/auth/me', protect, (req: AuthRequest, res) => {
+  res.json({ userId: req.userId });
+});
+
 app.get('/', (req, res) => {
   res.json({ status: 'ok' });
 });
