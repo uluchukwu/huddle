@@ -1,17 +1,27 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import cors from 'cors';
+import express, { NextFunction, Request, Response } from 'express';
+import cors, { CorsOptions } from 'cors';
 import mongoose from 'mongoose';
 import { connectDB } from './config/db';
+import { env } from './config/env';
 import { protect, AuthRequest } from './middleware/auth.middleware';
 import authRoutes from './routes/auth.routes';
 import channelRoutes from './routes/channel.routes';
 
-dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors());
+const corsOptions: CorsOptions = {
+  origin(origin, callback) {
+    if (!origin || env.allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error('Origin not allowed'));
+  },
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
@@ -34,5 +44,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.use((error: Error, _req: Request, res: Response, next: NextFunction) => {
+  if (error.message === 'Origin not allowed') {
+    res.status(403).json({ message: 'Origin not allowed' });
+    return;
+  }
+
+  next(error);
+});
+
+app.listen(env.port, () => console.log(`Server running on port ${env.port}`));
