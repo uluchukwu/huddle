@@ -1,16 +1,16 @@
 import { apiRequest } from "./client";
 
-export const loginUser = (data) => {
+export const loginUser = ({email, password}) => {
     return apiRequest("/auth/login", {
     method: "POST",
-    body: JSON.stringify(data)
+    body: JSON.stringify({email, password})
     })
 }
 
-export const registerUser = (data) => {
+export const registerUser = ({name, email, password}) => {
     return apiRequest("/auth/register",{
         method: "POST",
-        body: JSON.stringify(data)
+        body: JSON.stringify({name, email, password})
     })
 }
 
