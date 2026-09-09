@@ -1,121 +1,256 @@
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function Logo() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
+    <div className="logo">H</div>
+  )
+}
+
+function AuthLanding() {
+  return (
+    <main className="page landing-page">
+      <div className="landing-content">
+        <div className="brand">
+          <Logo />
+          <h1>Huddle</h1>
+
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            Team messaging built for momentum.
+            <br />
+            Fewer interruptions, more flow.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+
+        <div className="features-card">
+          <p>⚡ <span>Real-time channels and direct messages</span></p>
+          <p>🔒 <span>End-to-end encrypted workspaces</span></p>
+          <p>🧩 <span>Integrates with your existing tools</span></p>
+        </div>
+
+        <div className="auth-buttons">
+          <Link to="/create-account" className="primary-button">
+            Create account
+          </Link>
+
+          <Link to="/sign-in" className="secondary-button">
+            Sign in
+          </Link>
+        </div>
+
+        <p className="terms">
+          By continuing you agree to Huddle's{' '}
+          <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+        </p>
+      </div>
+    </main>
+  )
+}
+
+function CreateAccount() {
+  const navigate = useNavigate()
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  })
+
+  const [error, setError] = useState('')
+
+  function handleChange(event) {
+    const { name, value } = event.target
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    })
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+
+    if (!formData.name || !formData.email || !formData.password) {
+      setError('Please fill in all required fields.')
+      return
+    }
+
+    if (formData.password.length < 8) {
+      setError('Password must be at least 8 characters.')
+      return
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+
+    setError('')
+
+    // Backend registration will be added here later
+    console.log('Registration data:', formData)
+  }
+
+  return (
+    <main className="page">
+      <div className="form-page">
+        <button className="back-button" onClick={() => navigate('/')}>
+          ← Back
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        <section className="auth-card">
+          <Logo />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <h1>Create account</h1>
+          <p className="subtitle">
+            Join Huddle and start messaging your team
+          </p>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="name">YOUR NAME</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              placeholder="Jordan Lee"
+              value={formData.name}
+              onChange={handleChange}
+            />
+
+            <label htmlFor="email">EMAIL ADDRESS</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="you@company.com"
+              value={formData.email}
+              onChange={handleChange}
+            />
+
+            <label htmlFor="password">PASSWORD</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              placeholder="Min. 8 characters"
+              value={formData.password}
+              onChange={handleChange}
+            />
+
+            <label htmlFor="confirmPassword">CONFIRM PASSWORD</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              name="confirmPassword"
+              placeholder="Re-enter password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+            />
+
+            {error && <p className="error-message">{error}</p>}
+
+            <button type="submit" className="primary-button">
+              Create account
+            </button>
+          </form>
+
+          <p className="switch-page">
+            Already have an account?{' '}
+            <Link to="/sign-in">Sign in instead</Link>
+          </p>
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function SignIn() {
+  const navigate = useNavigate()
+
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  })
+
+  function handleChange(event) {
+    const { name, value } = event.target
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    })
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+
+    // Backend login will be added here later
+    console.log('Login data:', formData)
+  }
+
+  return (
+    <main className="page">
+      <div className="form-page">
+        <button className="back-button" onClick={() => navigate('/')}>
+          ← Back
+        </button>
+
+        <section className="auth-card sign-in-card">
+          <Logo />
+
+          <h1>Welcome back</h1>
+          <p className="subtitle">
+            Sign in to your Huddle workspace
+          </p>
+
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="login-email">EMAIL</label>
+            <input
+              id="login-email"
+              type="email"
+              name="email"
+              placeholder="you@company.com"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+
+            <label htmlFor="login-password">PASSWORD</label>
+            <input
+              id="login-password"
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+
+            <Link to="#" className="forgot-password">
+              Forgot password?
+            </Link>
+
+            <button type="submit" className="primary-button">
+              Sign in
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<AuthLanding />} />
+        <Route path="/create-account" element={<CreateAccount />} />
+        <Route path="/sign-in" element={<SignIn />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
