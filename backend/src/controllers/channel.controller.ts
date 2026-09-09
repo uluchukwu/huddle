@@ -104,7 +104,18 @@ export const postMessage = async (req: AuthRequest, res: Response) => {
 export const getMessages = async (req: AuthRequest, res: Response) => {
   try {
     const channelId = req.params.channelId as string;
+    const userId = req.userId as string;
     const sinceParam = req.query.since as string | undefined;
+
+    const channel = await Channel.findById(channelId);
+    if (!channel) {
+      return res.status(404).json({ message: 'Channel not found' });
+    }
+
+    const isMember = channel.members.some((memberId) => memberId.toString() === userId);
+    if (!isMember) {
+      return res.status(403).json({ message: 'Join the channel before viewing messages' });
+    }
 
     let sinceDate = new Date(0);
     if (sinceParam) {
