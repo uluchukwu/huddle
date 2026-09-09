@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { useRegister } from './hooks/useRegister'
+import { useLogin } from './hooks/useLogin'
 import './App.css'
 
 function Logo() {
@@ -50,6 +52,7 @@ function AuthLanding() {
 
 function CreateAccount() {
   const navigate = useNavigate()
+  const registerMutation = useRegister()
 
   const [formData, setFormData] = useState({
     name: '',
@@ -87,10 +90,23 @@ function CreateAccount() {
       return
     }
 
-    setError('')
+   setError('')
 
-    // Backend registration will be added here later
-    console.log('Registration data:', formData)
+registerMutation.mutate(
+  {
+    name: formData.name,
+    email: formData.email,
+    password: formData.password,
+  },
+  {
+    onSuccess: () => {
+      navigate('/sign-in')
+    },
+    onError: (error) => {
+      setError(error.message || 'Registration failed. Please try again.')
+    },
+  }
+)
   }
 
   return (
@@ -168,6 +184,7 @@ function CreateAccount() {
 
 function SignIn() {
   const navigate = useNavigate()
+  const loginMutation = useLogin() 
 
   const [formData, setFormData] = useState({
     email: '',
@@ -186,8 +203,20 @@ function SignIn() {
   function handleSubmit(event) {
     event.preventDefault()
 
-    // Backend login will be added here later
-    console.log('Login data:', formData)
+    loginMutation.mutate(
+  {
+    email: formData.email,
+    password: formData.password,
+  },
+  {
+    onSuccess: () => {
+      navigate('/')
+    },
+    onError: (error) => {
+  alert(error.message || 'Sign in failed. Please try again.')
+},
+  }
+)
   }
 
   return (
