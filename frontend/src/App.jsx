@@ -209,7 +209,8 @@ function SignIn() {
     password: formData.password,
   },
   {
-    onSuccess: () => {
+    onSuccess: (data) => {
+      localStorage.setItem('token', data.token)
       navigate('/')
     },
     onError: (error) => {
