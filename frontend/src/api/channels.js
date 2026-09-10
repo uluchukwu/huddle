@@ -16,6 +16,7 @@ export const getChannels = () => {
 
 export const joinChannel = (channelId) => {
   return apiRequest(`/channels/${channelId}/join`, {
+    method: "POST",
     requiresAuth: true,
   });
 };
