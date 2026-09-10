@@ -47,8 +47,12 @@ export const listChannels = async (_req: AuthRequest, res: Response) => {
 
 export const joinChannel = async (req: AuthRequest, res: Response) => {
   try {
-    const { channelId } = req.params;
+    const channelId = req.params.channelId as string;
     const userId = req.userId as string;
+
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
 
     const channel = await Channel.findById(channelId);
     if (!channel) {
@@ -72,6 +76,10 @@ export const postMessage = async (req: AuthRequest, res: Response) => {
     const channelId = req.params.channelId as string;
     const { text } = req.body;
     const userId = req.userId as string;
+
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
 
     const channel = await Channel.findById(channelId);
     if (!channel) {
@@ -109,6 +117,10 @@ export const getMessages = async (req: AuthRequest, res: Response) => {
     const channelId = req.params.channelId as string;
     const userId = req.userId as string;
     const sinceParam = req.query.since as string | undefined;
+
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
 
     const channel = await Channel.findById(channelId);
     if (!channel) {
