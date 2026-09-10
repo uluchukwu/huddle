@@ -1,7 +1,8 @@
-import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { useRegister } from './hooks/useRegister'
 import { useLogin } from './hooks/useLogin'
+import MessageChannel from './pages/MessageChannel'
 import './App.css'
 
 function Logo() {
@@ -99,9 +100,14 @@ registerMutation.mutate(
     password: formData.password,
   },
   {
-    onSuccess: () => {
-      navigate('/sign-in')
+   onSuccess: (data) => {
+  navigate('/signup-success', {
+    state: {
+      name: data.user.name,
+      email: data.user.email,
     },
+  })
+},
     onError: (error) => {
       setError(error.message || 'Registration failed. Please try again.')
     },
@@ -210,8 +216,8 @@ function SignIn() {
   },
   {
     onSuccess: () => {
-      navigate('/')
-    },
+  navigate('/channels')
+},
     onError: (error) => {
   alert(error.message || 'Sign in failed. Please try again.')
 },
@@ -271,6 +277,57 @@ function SignIn() {
   )
 }
 
+function SignupSuccess() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const name = location.state?.name || 'there'
+  const email = location.state?.email || ''
+
+  return (
+    <main className="page">
+      <div className="success-page">
+        <section className="success-card">
+          <div className="success-icon">✓</div>
+
+          <h1>You&apos;re in, {name}</h1>
+
+          <p className="success-subtitle">
+            Account created for <strong>{email}</strong>. You can now access
+            your Huddle workspace.
+          </p>
+
+          <div className="whats-next">
+            <p>WHAT&apos;S NEXT</p>
+
+            <div>
+              <span>1</span>
+              <p>Join or create your team workspace</p>
+            </div>
+
+            <div>
+              <span>2</span>
+              <p>Invite teammates via email</p>
+            </div>
+
+            <div>
+              <span>3</span>
+              <p>Set up your first channel</p>
+            </div>
+          </div>
+
+          <button
+            className="primary-button"
+            onClick={() => navigate('/channels')}
+          >
+            Go to workspace
+          </button>
+        </section>
+      </div>
+    </main>
+  )
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -278,6 +335,8 @@ function App() {
         <Route path="/" element={<AuthLanding />} />
         <Route path="/create-account" element={<CreateAccount />} />
         <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/signup-success" element={<SignupSuccess />} />
+        <Route path="/channels" element={<MessageChannel />} />
       </Routes>
     </BrowserRouter>
   )
