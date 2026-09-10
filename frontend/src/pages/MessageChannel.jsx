@@ -186,7 +186,7 @@ export default function MessageChannel() {
                 </span>
                 <div className="message-content">
                   <div className="message-meta">
-                   <strong>{message.senderName || message.senderId}</strong>
+                    <strong>{message.senderName || message.senderId}</strong>
                     <span>
                       {new Date(message.createdAt).toLocaleTimeString([], {
                         hour: "numeric",
@@ -199,7 +199,8 @@ export default function MessageChannel() {
                   <div className="message-actions">
                     <button type="button">😊</button>
                     <button type="button">👍</button>
-                    <button type="button">💬</button>
+                    <button type="button">✅</button>
+                    <button type="button">↩</button>
                   </div>
                 </div>
               </article>
@@ -234,7 +235,9 @@ export default function MessageChannel() {
             <button type="button">B</button>
             <button type="button">I</button>
             <button type="button">&lt;/&gt;</button>
-            <button type="button" className="toolbar-divider">🔗</button>
+            <button type="button" className="toolbar-divider">
+              🔗
+            </button>
           </div>
 
           <div className="composer-input">

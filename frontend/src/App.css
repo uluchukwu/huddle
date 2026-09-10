@@ -360,31 +360,26 @@ form .primary-button {
   margin-left: auto;
 }
 
-
 .message-form input {
   flex: 1;
 }
-
 
 @media (max-width: 700px) {
   .sidebar {
     display: none;
   }
   .sidebar.mobile-open {
-  display: flex;
+    display: flex;
+  }
 }
-  }
 
-  .chat-header {
-    padding: 0 16px;
-  }
+.chat-header {
+  padding: 0 16px;
+}
 
-  .messages {
-    padding: 18px 16px;
-  }
-
-
-
+.messages {
+  padding: 18px 16px;
+}
 
 /* =========================
    Message Channel
@@ -662,22 +657,46 @@ form .primary-button {
   margin: 4px 0 3px;
 }
 
+.message {
+  position: relative;
+}
+
+.message:hover {
+  background: #11151f;
+  border-radius: 6px;
+}
+
 .message-actions {
+  position: absolute;
+  top: -6px;
+  right: 4px;
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 0;
+  padding: 2px;
+  border: 1px solid #30394b;
+  border-radius: 6px;
+  background: #171c26;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 2;
+}
+
+.message:hover .message-actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .message-actions button {
-  width: 34px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  border: 1px solid #30394b;
-  border-radius: 5px;
-  background: #171c26;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
   color: #9aa5b8;
-  font-size: 12px;
+  font-size: 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -685,8 +704,7 @@ form .primary-button {
 }
 
 .message-actions button:hover {
-  background: #202838;
-  border-color: #3b465b;
+  background: #27303f;
 }
 
 .reactions {
@@ -750,7 +768,7 @@ form .primary-button {
   justify-content: center;
   min-width: 0;
 }
- .composer-toolbar .toolbar-divider {
+.composer-toolbar .toolbar-divider {
   border-left: 1px solid #30394b;
   margin-left: 6px;
   padding-left: 8px;
@@ -779,7 +797,7 @@ form .primary-button {
   color: #ffffff;
   overflow-y: hidden;
   font-size: 12px;
-  line-height: 18px; 
+  line-height: 18px;
   white-space: nowrap;
   overflow: hidden;
 }
