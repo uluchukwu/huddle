@@ -47,8 +47,12 @@ export const listChannels = async (_req: AuthRequest, res: Response) => {
 
 export const joinChannel = async (req: AuthRequest, res: Response) => {
   try {
-    const { channelId } = req.params;
+    const channelId = req.params.channelId as string;
     const userId = req.userId as string;
+
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
 
     const channel = await Channel.findById(channelId);
     if (!channel) {
@@ -73,6 +77,10 @@ export const postMessage = async (req: AuthRequest, res: Response) => {
     const { text } = req.body;
     const userId = req.userId as string;
 
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
+
     const channel = await Channel.findById(channelId);
     if (!channel) {
       return res.status(404).json({ message: 'Channel not found' });
@@ -89,10 +97,13 @@ export const postMessage = async (req: AuthRequest, res: Response) => {
       text,
     });
 
+    await message.populate('senderId', 'name');
+
     res.status(201).json({
       id: message._id,
       channelId: message.channelId,
-      senderId: message.senderId,
+      senderId: (message.senderId as any)._id,
+      senderName: (message.senderId as any).name,
       text: message.text,
       createdAt: message.createdAt,
     });
@@ -106,6 +117,10 @@ export const getMessages = async (req: AuthRequest, res: Response) => {
     const channelId = req.params.channelId as string;
     const userId = req.userId as string;
     const sinceParam = req.query.since as string | undefined;
+
+    if (!Types.ObjectId.isValid(channelId)) {
+      return res.status(400).json({ message: 'Invalid channel id' });
+    }
 
     const channel = await Channel.findById(channelId);
     if (!channel) {
@@ -125,12 +140,15 @@ export const getMessages = async (req: AuthRequest, res: Response) => {
     const messages = await Message.find({
       channelId,
       createdAt: { $gt: sinceDate },
-    }).sort({ createdAt: 1 });
+    })
+      .sort({ createdAt: 1 })
+      .populate('senderId', 'name');
 
     res.status(200).json(
       messages.map((message) => ({
         id: message._id,
-        senderId: message.senderId,
+        senderId: (message.senderId as any)._id,
+        senderName: (message.senderId as any).name,
         text: message.text,
         createdAt: message.createdAt,
       }))
