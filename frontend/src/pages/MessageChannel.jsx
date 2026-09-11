@@ -2,13 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { useChannels } from "../hooks/useChannels";
 import { useMessages } from "../hooks/useMessages";
 import { useSendMessage } from "../hooks/useSendMessage";
+import { useSendDm } from "../hooks/useSendDm";
 import { useJoinChannel } from "../hooks/useJoinChannel";
 import { useCreateChannel } from "../hooks/useCreateChannel";
 import { useGetDm } from "../hooks/useGetDm";
+import { useUsers } from "../hooks/useUsers";
 import { useDmConversation } from "../hooks/useDmConversation";
 
 export default function MessageChannel() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/sign-in";
+  };
 
   const { data: channels, isLoading, isError } = useChannels();
   const [selectedChannelId, setSelectedChannelId] = useState(null);
@@ -16,44 +24,61 @@ export default function MessageChannel() {
   const joinChannelMutation = useJoinChannel();
   const createChannelMutation = useCreateChannel();
   const { data: conversations } = useGetDm();
+  const { data: users } = useUsers();
   const {
-  data: dmMessages,
-  isLoading: dmLoading,
-  isError: dmError,
-} = useDmConversation(selectedDmUserId);
-  
+    data: dmMessages,
+    isLoading: dmLoading,
+    isError: dmError,
+  } = useDmConversation(selectedDmUserId);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [createChannelOpen, setCreateChannelOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
+  const [newDmOpen, setNewDmOpen] = useState(false);
 
-  const selectedChannel =
-    channels?.find((channel) => channel.id === selectedChannelId) ||
-    channels?.[0];
-
+  const selectedChannel = channels?.find(
+    (channel) => channel.id === selectedChannelId,
+  );
+  const isDirectMessage = !!selectedDmUserId;
+  const selectedDmUser =
+    users?.find((user) => user.id === selectedDmUserId) ||
+    conversations?.find(
+      (conversation) => conversation.userId === selectedDmUserId,
+    );
   useEffect(() => {
-    if (!selectedChannelId && channels?.length) {
+    if (!selectedChannelId && !selectedDmUserId && channels?.length) {
       joinChannelMutation.mutate(channels[0].id, {
         onSuccess: () => {
           setSelectedChannelId(channels[0].id);
         },
       });
     }
-  }, [channels, selectedChannelId]);
+  }, [channels, selectedChannelId, selectedDmUserId]);
 
   const [messageText, setMessageText] = useState("");
   const messagesEndRef = useRef(null);
 
+  const [showWelcome, setShowWelcome] = useState(
+    () => localStorage.getItem("newUser") === "true",
+  );
   const {
     data: messages,
     isLoading: messagesLoading,
     isError: messagesError,
   } = useMessages(selectedChannel?.id);
+  const displayedMessages = isDirectMessage ? dmMessages : messages;
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    const messagesContainer = messagesEndRef.current;
 
+    if (!messagesContainer) {
+      return;
+    }
+
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }, [displayedMessages]);
   const sendMessageMutation = useSendMessage();
+  const sendDmMutation = useSendDm();
 
   if (isLoading) {
     return <main className="channel-page">Loading channels...</main>;
@@ -78,9 +103,9 @@ export default function MessageChannel() {
         <div className="channel-section">
           <div className="section-header">
             <span>CHANNELS</span>
-           <button type="button" onClick={() => setCreateChannelOpen(true)}>
-  +
-</button>
+            <button type="button" onClick={() => setCreateChannelOpen(true)}>
+              +
+            </button>
           </div>
 
           {channels?.map((channel) => (
@@ -91,6 +116,8 @@ export default function MessageChannel() {
               }`}
               onClick={() => {
                 setSelectedChannelId(channel.id);
+                setSelectedDmUserId(null);
+                setShowWelcome(false);
                 setMobileMenuOpen(false);
 
                 joinChannelMutation.mutate(channel.id);
@@ -101,34 +128,38 @@ export default function MessageChannel() {
           ))}
         </div>
 
-       <div className="channel-section direct-messages">
-  <div className="section-header">
-    <span>DIRECT MESSAGES</span>
-    <button>+</button>
-  </div>
+        <div className="channel-section direct-messages">
+          <div className="section-header">
+            <span>DIRECT MESSAGES</span>
+            <button type="button" onClick={() => setNewDmOpen(true)}>
+              +
+            </button>
+          </div>
 
-  {conversations?.map((conversation) => (
-    <button
-  key={conversation.userId}
-  className="direct-message"
-  onClick={() => {
-    setSelectedDmUserId(conversation.userId);
-    setMobileMenuOpen(false);
-  }}
->
-      <span className="avatar purple">
-        {conversation.name
-          ?.split(" ")
-          .map((name) => name[0])
-          .join("")
-          .slice(0, 2)
-          .toUpperCase()}
-      </span>
+          {conversations?.map((conversation) => (
+            <button
+              key={conversation.userId}
+              className="direct-message"
+              onClick={() => {
+                setSelectedDmUserId(conversation.userId);
+                setSelectedChannelId(null);
+                setShowWelcome(false);
+                setMobileMenuOpen(false);
+              }}
+            >
+              <span className="avatar purple">
+                {conversation.name
+                  ?.split(" ")
+                  .map((name) => name[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
 
-      {conversation.name}
-    </button>
-  ))}
-</div>
+              {conversation.name}
+            </button>
+          ))}
+        </div>
 
         <div className="current-user">
           <div className="current-user-avatar">
@@ -148,6 +179,14 @@ export default function MessageChannel() {
             <strong>{user?.name || "User"}</strong>
             <small>{user?.email || "Active"}</small>
           </div>
+
+          <button
+            type="button"
+            className="logout-button"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -161,13 +200,11 @@ export default function MessageChannel() {
           </button>
 
           <div>
-           <h2>
-  {selectedDmUserId
-    ? conversations?.find(
-        (conversation) => conversation.userId === selectedDmUserId
-      )?.name || "Direct message"
-    : `# ${selectedChannel?.name || "Select a channel"}`}
-</h2>
+            <h2>
+              {selectedDmUserId
+                ? selectedDmUser?.name || "Direct message"
+                : `# ${selectedChannel?.name || "Select a channel"}`}
+            </h2>
           </div>
 
           <div className="chat-actions">
@@ -176,29 +213,52 @@ export default function MessageChannel() {
           </div>
         </header>
 
-        <div className="messages">
+        <div className="messages" ref={messagesEndRef}>
+          {" "}
           <div className="date-divider">
             <span>Today</span>
           </div>
-
-          <div className="welcome-message">
-            🎉 {user?.name || "New user"} joined Huddle — say hello!
-          </div>
-
-          {messagesLoading && (
-            <p className="message-status">Loading messages...</p>
+          {showWelcome && !isDirectMessage && (
+            <div className="welcome-message">
+              🎉 {user?.name || "New user"} joined Huddle — say hello!
+            </div>
           )}
+          {isDirectMessage ? (
+            <>
+              {dmLoading && (
+                <p className="message-status">Loading messages...</p>
+              )}
 
-          {messagesError && (
-            <p className="message-status">Unable to load messages.</p>
-          )}
-          {!messagesLoading && !messagesError && !messages?.length && (
-            <p className="message-status">
-              No messages yet. Start the conversation!
-            </p>
-          )}
+              {dmError && (
+                <p className="message-status">
+                  Unable to load direct messages.
+                </p>
+              )}
 
-          {messages?.map((message) => {
+              {!dmLoading && !dmError && !dmMessages?.length && (
+                <p className="message-status">
+                  No messages yet. Start the conversation!
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              {messagesLoading && (
+                <p className="message-status">Loading messages...</p>
+              )}
+
+              {messagesError && (
+                <p className="message-status">Unable to load messages.</p>
+              )}
+
+              {!messagesLoading && !messagesError && !messages?.length && (
+                <p className="message-status">
+                  No messages yet. Start the conversation!
+                </p>
+              )}
+            </>
+          )}
+          {displayedMessages?.map((message) => {
             const isOwnMessage = message.senderId === user?.id;
 
             return (
@@ -215,7 +275,13 @@ export default function MessageChannel() {
                 </span>
                 <div className="message-content">
                   <div className="message-meta">
-                    <strong>{message.senderName || message.senderId}</strong>
+                    <strong>
+                      {isDirectMessage
+                        ? message.senderId === user?.id
+                          ? user?.name
+                          : selectedDmUser?.name
+                        : message.senderName || message.senderId}
+                    </strong>{" "}
                     <span>
                       {new Date(message.createdAt).toLocaleTimeString([], {
                         hour: "numeric",
@@ -235,15 +301,33 @@ export default function MessageChannel() {
               </article>
             );
           })}
-          <div ref={messagesEndRef} />
         </div>
 
         <form
           className="message-form"
           onSubmit={(event) => {
             event.preventDefault();
+            if (!messageText.trim()) {
+              return;
+            }
 
-            if (!selectedChannel || !messageText.trim()) {
+            if (isDirectMessage) {
+              sendDmMutation.mutate(
+                {
+                  userId: selectedDmUserId,
+                  text: messageText.trim(),
+                },
+                {
+                  onSuccess: () => {
+                    setMessageText("");
+                  },
+                },
+              );
+
+              return;
+            }
+
+            if (!selectedChannel) {
               return;
             }
 
@@ -271,7 +355,11 @@ export default function MessageChannel() {
 
           <div className="composer-input">
             <textarea
-              placeholder={`Message # ${selectedChannel?.name || "channel"}`}
+              placeholder={
+                isDirectMessage
+                  ? `Message ${selectedDmUser?.name || "user"}`
+                  : `Message # ${selectedChannel?.name || "channel"}`
+              }
               value={messageText}
               onChange={(event) => setMessageText(event.target.value)}
               onKeyDown={(event) => {
@@ -288,11 +376,19 @@ export default function MessageChannel() {
               type="submit"
               disabled={
                 !messageText.trim() ||
-                !selectedChannel ||
-                sendMessageMutation.isPending
+                (isDirectMessage ? !selectedDmUserId : !selectedChannel) ||
+                (isDirectMessage
+                  ? sendDmMutation.isPending
+                  : sendMessageMutation.isPending)
               }
             >
-              {sendMessageMutation.isPending ? "..." : "➤"}
+              {isDirectMessage
+                ? sendDmMutation.isPending
+                  ? "..."
+                  : "➤"
+                : sendMessageMutation.isPending
+                  ? "..."
+                  : "➤"}
             </button>
           </div>
 
@@ -305,83 +401,126 @@ export default function MessageChannel() {
           </p>
         )}
       </section>
+
       {createChannelOpen && (
-  <div className="create-channel-overlay">
-    <div className="create-channel-modal">
-      <div className="create-channel-header">
-        <h3>Create a channel</h3>
+        <div className="create-channel-overlay">
+          <div className="create-channel-modal">
+            <div className="create-channel-header">
+              <h3>Create a channel</h3>
 
-        <button
-          type="button"
-          onClick={() => setCreateChannelOpen(false)}
-        >
-          ×
-        </button>
-      </div>
+              <button type="button" onClick={() => setCreateChannelOpen(false)}>
+                ×
+              </button>
+            </div>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
 
-          const name = newChannelName.trim();
+                const name = newChannelName.trim();
 
-          if (!name) {
-            return;
-          }
+                if (!name) {
+                  return;
+                }
 
-          createChannelMutation.mutate(
-            { name },
-            {
-              onSuccess: () => {
-                setNewChannelName("");
-                setCreateChannelOpen(false);
-              },
-            }
-          );
-        }}
-      >
-        <label htmlFor="new-channel-name">CHANNEL NAME</label>
+                createChannelMutation.mutate(
+                  { name },
+                  {
+                    onSuccess: () => {
+                      setNewChannelName("");
+                      setCreateChannelOpen(false);
+                      setShowWelcome(false);
+                    },
+                  },
+                );
+              }}
+            >
+              <label htmlFor="new-channel-name">CHANNEL NAME</label>
 
-        <input
-          id="new-channel-name"
-          type="text"
-          placeholder="e.g. project-team"
-          value={newChannelName}
-          onChange={(event) => setNewChannelName(event.target.value)}
-        />
+              <input
+                id="new-channel-name"
+                type="text"
+                placeholder="e.g. project-team"
+                value={newChannelName}
+                onChange={(event) => setNewChannelName(event.target.value)}
+              />
 
-        <div className="create-channel-actions">
-          <button
-            type="button"
-            onClick={() => {
-              setNewChannelName("");
-              setCreateChannelOpen(false);
-            }}
-          >
-            Cancel
-          </button>
+              <div className="create-channel-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewChannelName("");
+                    setCreateChannelOpen(false);
+                  }}
+                >
+                  Cancel
+                </button>
 
-          <button
-            type="submit"
-            disabled={
-              !newChannelName.trim() ||
-              createChannelMutation.isPending
-            }
-          >
-            {createChannelMutation.isPending ? "Creating..." : "Create"}
-          </button>
+                <button
+                  type="submit"
+                  disabled={
+                    !newChannelName.trim() || createChannelMutation.isPending
+                  }
+                >
+                  {createChannelMutation.isPending ? "Creating..." : "Create"}
+                </button>
+              </div>
+
+              {createChannelMutation.isError && (
+                <p className="message-status">
+                  {createChannelMutation.error?.message ||
+                    "Unable to create channel."}
+                </p>
+              )}
+            </form>
+          </div>
         </div>
+      )}
 
-        {createChannelMutation.isError && (
-          <p className="message-status">
-            {createChannelMutation.error?.message ||
-              "Unable to create channel."}
-          </p>
-        )}
-      </form>
-    </div>
-  </div>
-)}
+      {newDmOpen && (
+        <div className="create-channel-overlay">
+          <div className="create-channel-modal">
+            <div className="create-channel-header">
+              <h3>New message</h3>
+
+              <button type="button" onClick={() => setNewDmOpen(false)}>
+                ×
+              </button>
+            </div>
+
+            <div className="dm-user-list">
+              {users?.length ? (
+                users.map((user) => (
+                  <button
+                    key={user.id}
+                    type="button"
+                    className="dm-user-option"
+                    onClick={() => {
+                      setSelectedDmUserId(user.id);
+                      setSelectedChannelId(null);
+                      setNewDmOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <span className="avatar purple">
+                      {user.name
+                        ?.split(" ")
+                        .map((name) => name[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+
+                    <span>{user.name}</span>
+                  </button>
+                ))
+              ) : (
+                <p className="message-status">No users available.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

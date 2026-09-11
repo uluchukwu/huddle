@@ -1,14 +1,20 @@
-import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
-import { useState } from 'react'
-import { useRegister } from './hooks/useRegister'
-import { useLogin } from './hooks/useLogin'
-import MessageChannel from './pages/MessageChannel'
-import './App.css'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  Navigate,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { useState } from "react";
+import { useRegister } from "./hooks/useRegister";
+import { useLogin } from "./hooks/useLogin";
+import MessageChannel from "./pages/MessageChannel";
+import "./App.css";
 
 function Logo() {
-  return (
-    <div className="logo">H</div>
-  )
+  return <div className="logo">H</div>;
 }
 
 function AuthLanding() {
@@ -27,9 +33,15 @@ function AuthLanding() {
         </div>
 
         <div className="features-card">
-          <p>⚡ <span>Real-time channels and direct messages</span></p>
-          <p>🔒 <span>End-to-end encrypted workspaces</span></p>
-          <p>🧩 <span>Integrates with your existing tools</span></p>
+          <p>
+            ⚡ <span>Real-time channels and direct messages</span>
+          </p>
+          <p>
+            🔒 <span>End-to-end encrypted workspaces</span>
+          </p>
+          <p>
+            🧩 <span>Integrates with your existing tools</span>
+          </p>
         </div>
 
         <div className="auth-buttons">
@@ -43,82 +55,82 @@ function AuthLanding() {
         </div>
 
         <p className="terms">
-          By continuing you agree to Huddle's{' '}
-          <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+          By continuing you agree to Huddle's <a href="#">Terms</a> and{" "}
+          <a href="#">Privacy Policy</a>
         </p>
       </div>
     </main>
-  )
+  );
 }
 
 function CreateAccount() {
-  const navigate = useNavigate()
-  const registerMutation = useRegister()
+  const navigate = useNavigate();
+  const registerMutation = useRegister();
 
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-  })
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-  const [error, setError] = useState('')
+  const [error, setError] = useState("");
 
   function handleChange(event) {
-    const { name, value } = event.target
+    const { name, value } = event.target;
 
     setFormData({
       ...formData,
       [name]: value,
-    })
+    });
   }
 
   function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!formData.name || !formData.email || !formData.password) {
-      setError('Please fill in all required fields.')
-      return
+      setError("Please fill in all required fields.");
+      return;
     }
 
     if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters.')
-      return
+      setError("Password must be at least 8 characters.");
+      return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.')
-      return
+      setError("Passwords do not match.");
+      return;
     }
 
-   setError('')
+    setError("");
 
-registerMutation.mutate(
-  {
-    name: formData.name,
-    email: formData.email,
-    password: formData.password,
-  },
-  {
-   onSuccess: (data) => {
-  navigate('/signup-success', {
-    state: {
-      name: data.user.name,
-      email: data.user.email,
-    },
-  })
-},
-    onError: (error) => {
-      setError(error.message || 'Registration failed. Please try again.')
-    },
-  }
-)
+    registerMutation.mutate(
+      {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      },
+      {
+        onSuccess: (data) => {
+          navigate("/signup-success", {
+            state: {
+              name: data.user.name,
+              email: data.user.email,
+            },
+          });
+        },
+        onError: (error) => {
+          setError(error.message || "Registration failed. Please try again.");
+        },
+      },
+    );
   }
 
   return (
     <main className="page">
       <div className="form-page">
-        <button className="back-button" onClick={() => navigate('/')}>
+        <button className="back-button" onClick={() => navigate("/")}>
           ← Back
         </button>
 
@@ -126,9 +138,7 @@ registerMutation.mutate(
           <Logo />
 
           <h1>Create account</h1>
-          <p className="subtitle">
-            Join Huddle and start messaging your team
-          </p>
+          <p className="subtitle">Join Huddle and start messaging your team</p>
 
           <form onSubmit={handleSubmit}>
             <label htmlFor="name">YOUR NAME</label>
@@ -179,57 +189,58 @@ registerMutation.mutate(
           </form>
 
           <p className="switch-page">
-            Already have an account?{' '}
-            <Link to="/sign-in">Sign in instead</Link>
+            Already have an account? <Link to="/sign-in">Sign in instead</Link>
           </p>
         </section>
       </div>
     </main>
-  )
+  );
 }
 
 function SignIn() {
-  const navigate = useNavigate()
-  const loginMutation = useLogin() 
+  const navigate = useNavigate();
+  const loginMutation = useLogin();
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  })
+    email: "",
+    password: "",
+  });
 
   function handleChange(event) {
-    const { name, value } = event.target
+    const { name, value } = event.target;
 
     setFormData({
       ...formData,
       [name]: value,
-    })
+    });
   }
 
   function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
 
     loginMutation.mutate(
-  {
-    email: formData.email,
-    password: formData.password,
-  },
-  {
-    onSuccess: (data) => {
-      localStorage.setItem('token', data.token)
-      navigate('/channels')
-    },
-    onError: (error) => {
-  alert(error.message || 'Sign in failed. Please try again.')
-},
-  }
-)
+      {
+        email: formData.email,
+        password: formData.password,
+      },
+      {
+        onSuccess: (data) => {
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+          localStorage.removeItem("newUser");
+          window.location.href = "/channels";
+        },
+        onError: (error) => {
+          alert(error.message || "Sign in failed. Please try again.");
+        },
+      },
+    );
   }
 
   return (
     <main className="page">
       <div className="form-page">
-        <button className="back-button" onClick={() => navigate('/')}>
+        <button className="back-button" onClick={() => navigate("/")}>
           ← Back
         </button>
 
@@ -237,9 +248,7 @@ function SignIn() {
           <Logo />
 
           <h1>Welcome back</h1>
-          <p className="subtitle">
-            Sign in to your Huddle workspace
-          </p>
+          <p className="subtitle">Sign in to your Huddle workspace</p>
 
           <form onSubmit={handleSubmit}>
             <label htmlFor="login-email">EMAIL</label>
@@ -275,15 +284,16 @@ function SignIn() {
         </section>
       </div>
     </main>
-  )
+  );
 }
 
 function SignupSuccess() {
-  const navigate = useNavigate()
-  const location = useLocation()
+  const location = useLocation();
 
-  const name = location.state?.name || 'there'
-  const email = location.state?.email || ''
+  localStorage.setItem("newUser", "true");
+
+  const name = location.state?.name || "there";
+  const email = location.state?.email || "";
 
   return (
     <main className="page">
@@ -319,14 +329,14 @@ function SignupSuccess() {
 
           <button
             className="primary-button"
-            onClick={() => navigate('/channels')}
+            onClick={() => (window.location.href = "/channels")}
           >
             Go to workspace
           </button>
         </section>
       </div>
     </main>
-  )
+  );
 }
 
 function App() {
@@ -337,10 +347,19 @@ function App() {
         <Route path="/create-account" element={<CreateAccount />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/signup-success" element={<SignupSuccess />} />
-        <Route path="/channels" element={<MessageChannel />} />
+        <Route
+          path="/channels"
+          element={
+            localStorage.getItem("token") ? (
+              <MessageChannel />
+            ) : (
+              <Navigate to="/sign-in" replace />
+            )
+          }
+        />{" "}
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
