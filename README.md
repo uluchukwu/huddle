@@ -45,6 +45,8 @@ Base path is /api. All routes except register and login require:
 
 - Backend: https://huddle-k0mq.onrender.com
 - Frontend: https://huddle-group1-frontend.onrender.com
+- Health check: https://huddle-k0mq.onrender.com/api/health
+- Status page: https://stats.uptimerobot.com/Tdt9a3BQNE
 
 The frontend deploys automatically from `main` with
 `VITE_API_BASE_URL=https://huddle-k0mq.onrender.com/api`.
