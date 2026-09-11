@@ -1017,3 +1017,104 @@ form .primary-button {
   border: none;
   cursor: pointer;
 }
+
+.create-channel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.create-channel-modal {
+  width: min(420px, 100%);
+  border: 1px solid #30394b;
+  border-radius: 10px;
+  background: #171c26;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+  padding: 20px;
+}
+
+.create-channel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.create-channel-header h3 {
+  margin: 0;
+  color: #f0f2f7;
+  font-size: 16px;
+}
+
+.create-channel-header button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #68738a;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.create-channel-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.create-channel-modal label {
+  color: #8b96aa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.create-channel-modal input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #30394b;
+  border-radius: 6px;
+  background: #11151f;
+  color: #ffffff;
+  padding: 10px 12px;
+  outline: none;
+  font: inherit;
+}
+
+.create-channel-modal input:focus {
+  border-color: #14e0c6;
+}
+
+.create-channel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.create-channel-actions button {
+  border: none;
+  border-radius: 6px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.create-channel-actions button[type="button"] {
+  background: #27303f;
+  color: #c5ccda;
+}
+
+.create-channel-actions button[type="submit"] {
+  background: #14e0c6;
+  color: #000000;
+}
+
+.create-channel-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
