@@ -7,6 +7,7 @@ import { protect, AuthRequest } from './middleware/auth.middleware';
 import authRoutes from './routes/auth.routes';
 import channelRoutes from './routes/channel.routes';
 import dmRoutes from './routes/dm.routes';
+import userRoutes from './routes/user.routes';
 
 connectDB();
 
@@ -28,6 +29,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/channels', channelRoutes);
 app.use('/api/dms', dmRoutes);
+app.use('/api/users', userRoutes);
 
 app.get('/api/auth/me', protect, (req: AuthRequest, res) => {
   res.json({ userId: req.userId });
