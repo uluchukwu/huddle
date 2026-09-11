@@ -215,12 +215,10 @@ function SignIn() {
     password: formData.password,
   },
   {
-
     onSuccess: (data) => {
       localStorage.setItem('token', data.token)
       navigate('/channels')
     },
-
     onError: (error) => {
   alert(error.message || 'Sign in failed. Please try again.')
 },
