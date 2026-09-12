@@ -66,6 +66,7 @@ function AuthLanding() {
 function CreateAccount() {
   const navigate = useNavigate();
   const registerMutation = useRegister();
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -162,14 +163,25 @@ function CreateAccount() {
             />
 
             <label htmlFor="password">PASSWORD</label>
-            <input
-              id="password"
-              type="password"
-              name="password"
-              placeholder="Min. 8 characters"
-              value={formData.password}
-              onChange={handleChange}
-            />
+            <div className="password-input-wrapper">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Min. 8 characters"
+                value={formData.password}
+                onChange={handleChange}
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
 
             <label htmlFor="confirmPassword">CONFIRM PASSWORD</label>
             <input
@@ -200,6 +212,7 @@ function CreateAccount() {
 function SignIn() {
   const navigate = useNavigate();
   const loginMutation = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -263,15 +276,25 @@ function SignIn() {
             />
 
             <label htmlFor="login-password">PASSWORD</label>
-            <input
-              id="login-password"
-              type="password"
-              name="password"
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
+            <div className="password-input-wrapper">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Min. 8 characters"
+                value={formData.password}
+                onChange={handleChange}
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
 
             <Link to="#" className="forgot-password">
               Forgot password?

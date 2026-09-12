@@ -434,23 +434,65 @@ form .primary-button {
   margin-bottom: 28px;
 }
 
+.channel-section:first-of-type {
+  flex-shrink: 0;
+}
+
 .direct-messages {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-.direct-messages::-webkit-scrollbar {
+.sidebar > .channel-section:not(.direct-messages) {
+  flex: 0 1 45%;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Scrollbars */
+
+.direct-messages::-webkit-scrollbar,
+.sidebar > .channel-section:not(.direct-messages)::-webkit-scrollbar,
+.messages::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
   width: 5px;
 }
 
-.direct-messages::-webkit-scrollbar-track {
+.direct-messages::-webkit-scrollbar-track,
+.sidebar > .channel-section:not(.direct-messages)::-webkit-scrollbar-track,
+.messages::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.direct-messages::-webkit-scrollbar-thumb {
+.direct-messages::-webkit-scrollbar-thumb,
+.sidebar > .channel-section:not(.direct-messages)::-webkit-scrollbar-thumb,
+.messages::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
   background: #30394b;
   border-radius: 10px;
+}
+
+.direct-messages::-webkit-scrollbar-button,
+.sidebar > .channel-section:not(.direct-messages)::-webkit-scrollbar-button,
+.messages::-webkit-scrollbar-button,
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.direct-messages,
+.sidebar > .channel-section:not(.direct-messages),
+.messages,
+html,
+body {
+  scrollbar-width: thin;
+  scrollbar-color: #30394b transparent;
 }
 
 .section-header {
@@ -1184,4 +1226,28 @@ form .primary-button {
 
 .dm-user-option .avatar {
   flex-shrink: 0;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
 }
