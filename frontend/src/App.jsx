@@ -6,10 +6,13 @@ import {
   Navigate,
   useNavigate,
   useLocation,
+  useSearchParams,
 } from "react-router-dom";
 import { useState } from "react";
 import { useRegister } from "./hooks/useRegister";
 import { useLogin } from "./hooks/useLogin";
+import { useForgotPassword } from "./hooks/useForgotPassword";
+import { useResetPassword } from "./hooks/useResetPassword";
 import MessageChannel from "./pages/MessageChannel";
 import "./App.css";
 
@@ -273,7 +276,7 @@ function SignIn() {
               required
             />
 
-            <Link to="#" className="forgot-password">
+            <Link to="/forgot-password" className="forgot-password">
               Forgot password?
             </Link>
 
@@ -281,6 +284,217 @@ function SignIn() {
               Sign in
             </button>
           </form>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function ForgotPassword() {
+  const navigate = useNavigate();
+  const forgotPasswordMutation = useForgotPassword();
+
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!email) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    setError("");
+
+    forgotPasswordMutation.mutate(
+      { email },
+      {
+        onSuccess: () => setSubmitted(true),
+        onError: (error) => {
+          setError(error.message || "Something went wrong. Please try again.");
+        },
+      },
+    );
+  }
+
+  return (
+    <main className="page">
+      <div className="form-page">
+        <button className="back-button" onClick={() => navigate("/sign-in")}>
+          ← Back
+        </button>
+
+        <section className="auth-card">
+          <Logo />
+
+          <h1>Reset your password</h1>
+          <p className="subtitle">
+            Enter your email and we&apos;ll send you a link to reset it
+          </p>
+
+          {submitted ? (
+            <p className="success-message">
+              If an account exists for {email}, a reset link is on its way.
+              Check your inbox.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <label htmlFor="forgot-email">EMAIL ADDRESS</label>
+              <input
+                id="forgot-email"
+                type="email"
+                name="email"
+                placeholder="you@company.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+
+              {error && <p className="error-message">{error}</p>}
+
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={forgotPasswordMutation.isPending}
+              >
+                {forgotPasswordMutation.isPending ? "Sending..." : "Send reset link"}
+              </button>
+            </form>
+          )}
+
+          <p className="switch-page">
+            Remembered it? <Link to="/sign-in">Sign in instead</Link>
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function ResetPassword() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+  const resetPasswordMutation = useResetPassword();
+
+  const [formData, setFormData] = useState({
+    password: "",
+    confirmPassword: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!token) {
+      setError("This reset link is invalid. Request a new one.");
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setError("");
+
+    resetPasswordMutation.mutate(
+      { token, password: formData.password },
+      {
+        onSuccess: () => setSuccess(true),
+        onError: (error) => {
+          setError(error.message || "Something went wrong. Please try again.");
+        },
+      },
+    );
+  }
+
+  if (!token) {
+    return (
+      <main className="page">
+        <div className="form-page">
+          <section className="auth-card">
+            <Logo />
+            <h1>Invalid reset link</h1>
+            <p className="subtitle">
+              This password reset link is missing or malformed.
+            </p>
+            <p className="switch-page">
+              <Link to="/forgot-password">Request a new link</Link>
+            </p>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <div className="form-page">
+        <button className="back-button" onClick={() => navigate("/sign-in")}>
+          ← Back
+        </button>
+
+        <section className="auth-card">
+          <Logo />
+
+          <h1>Choose a new password</h1>
+          <p className="subtitle">Enter and confirm your new password</p>
+
+          {success ? (
+            <p className="success-message">
+              Your password has been reset.{" "}
+              <Link to="/sign-in">Sign in with your new password</Link>
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <label htmlFor="new-password">NEW PASSWORD</label>
+              <input
+                id="new-password"
+                type="password"
+                name="password"
+                placeholder="Min. 8 characters"
+                value={formData.password}
+                onChange={handleChange}
+              />
+
+              <label htmlFor="confirm-new-password">CONFIRM NEW PASSWORD</label>
+              <input
+                id="confirm-new-password"
+                type="password"
+                name="confirmPassword"
+                placeholder="Re-enter password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+              />
+
+              {error && <p className="error-message">{error}</p>}
+
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={resetPasswordMutation.isPending}
+              >
+                {resetPasswordMutation.isPending ? "Resetting..." : "Reset password"}
+              </button>
+            </form>
+          )}
         </section>
       </div>
     </main>
@@ -346,6 +560,8 @@ function App() {
         <Route path="/" element={<AuthLanding />} />
         <Route path="/create-account" element={<CreateAccount />} />
         <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/signup-success" element={<SignupSuccess />} />
         <Route
           path="/channels"
