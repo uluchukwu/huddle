@@ -227,6 +227,18 @@ form .primary-button {
   margin: 12px 0 0;
 }
 
+.success-message {
+  color: #14e0c6;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 16px 0 0;
+}
+
+.success-message a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 @media (max-width: 480px) {
   .page {
     padding: 20px;

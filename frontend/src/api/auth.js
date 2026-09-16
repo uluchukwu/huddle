@@ -19,3 +19,17 @@ return apiRequest("/auth/me", {
     requiresAuth: true
 })
 }
+
+export const requestPasswordReset = ({email}) => {
+    return apiRequest("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({email})
+    })
+}
+
+export const resetPassword = ({token, password}) => {
+    return apiRequest("/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({token, password})
+    })
+}
